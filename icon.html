@@ -5,62 +5,35 @@
 <title>contact-form-server icon</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  body{width:1024px;height:1024px;overflow:hidden;background:radial-gradient(1000px 1000px at 75% 15%,#F97316 0%,#EA580C 35%,#C2410C 65%,#7C2D12 100%);position:relative}
-  .glow-o{position:absolute;top:-180px;right:-150px;width:760px;height:760px;border-radius:50%;
-    background:radial-gradient(circle,rgba(255,220,150,.28) 0%,rgba(249,115,22,0) 65%)}
-  .glow-a{position:absolute;bottom:-220px;left:-170px;width:740px;height:740px;border-radius:50%;
-    background:radial-gradient(circle,rgba(120,40,0,.30) 0%,rgba(245,158,11,0) 65%)}
+  body{width:1024px;height:1024px;overflow:hidden;background:#F97316;position:relative}
   .logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:780px;height:780px;
     filter:drop-shadow(0 24px 44px rgba(0,0,0,.45))}
 </style>
 </head>
 <body>
-  <div class="glow-o"></div>
-  <div class="glow-a"></div>
   <div class="logo">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="780" height="780">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="780" height="780">
+  <!-- contact-form-server logo v0.1.1 — solid pure orange tile (#F97316), no neon gradient, no glass -->
   <defs>
-    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity=".55"/>
-      <stop offset=".45" stop-color="#FFE7C2" stop-opacity=".35"/>
-      <stop offset="1" stop-color="#FB923C" stop-opacity=".55"/>
-    </linearGradient>
-    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity=".5"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
-    <filter id="liquid" x="-20%" y="-20%" width="140%" height="140%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="7" result="n"/>
-      <feDisplacementMap in="SourceGraphic" in2="n" scale="8"/>
-    </filter>
     <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
       <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity=".28"/>
     </filter>
     <filter id="txtShadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#451A03" flood-opacity=".45"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#7C2D12" flood-opacity=".45"/>
     </filter>
-    <clipPath id="tileClip">
-      <rect x="24" y="24" width="464" height="464" rx="116"/>
-    </clipPath>
   </defs>
-  <g filter="url(#liquid)">
-    <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#glass)" stroke="#ffffff" stroke-opacity=".5" stroke-width="2"/>
-    <g clip-path="url(#tileClip)">
-      <ellipse cx="256" cy="48" rx="330" ry="110" fill="url(#shine)"/>
-      <rect x="-40" y="150" width="120" height="420" fill="#ffffff" opacity=".10" transform="rotate(24 20 360)"/>
-      <path d="M 140 28 A 116 116 0 0 1 372 28" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="3" stroke-linecap="round"/>
-    </g>
-  </g>
+  <rect x="24" y="24" width="464" height="464" rx="116" fill="#F97316" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/>
   <g filter="url(#soft)">
-    <rect x="131" y="170" width="250" height="180" rx="16" fill="#ffffff" opacity=".20" stroke="#ffffff" stroke-opacity=".45" stroke-width="2"/>
+    <rect x="131" y="170" width="250" height="180" rx="16" fill="#ffffff" opacity=".25" stroke="#ffffff" stroke-opacity=".6" stroke-width="2"/>
     <g stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none">
       <path d="M138 188 L256 272 L374 188"/>
       <path d="M142 332 L232 250"/>
       <path d="M370 332 L280 250"/>
     </g>
   </g>
-  <text x="256" y="432" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="32" font-weight="700" fill="#ffffff" stroke="#451A03" stroke-width="6" stroke-opacity=".55" paint-order="stroke" letter-spacing="0.5" filter="url(#txtShadow)">contact-form-server</text>
-    </svg>
+  <text x="256" y="432" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="32" font-weight="700" fill="#ffffff" stroke="#7C2D12" stroke-width="6" stroke-opacity=".55" paint-order="stroke" letter-spacing="0.5" filter="url(#txtShadow)">contact-form-server</text>
+</svg>
+
   </div>
 </body>
 </html>
