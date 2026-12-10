@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a static site learns to listen — contact-form-server</title>
+<meta name="description" content="Static sites cannot receive form submissions. This is how one small Node.js file fixes that, and how it stops spam without a CAPTCHA.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+  :root{
+    --paper:#1e0a00; --card:#2e1502; --ink:#fff7ed; --muted:#ffd08a; --faint:#c07a3e;
+    --line:#452505; --accent:#ff8c1a; --code:#120701;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);line-height:1.7;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:var(--code);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+  pre{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:18px 20px;overflow-x:auto;margin:18px 0}
+  pre code{background:none;border:none;padding:0;font-size:14px;line-height:1.6}
+  .wrap{max-width:680px;margin:0 auto;padding:0 22px}
+  header{padding:56px 0 24px}
+  .kicker{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  h1{font-size:clamp(34px,7vw,52px);line-height:1.1;letter-spacing:-.02em;margin-top:14px}
+  .byline{margin-top:14px;color:var(--faint);font-size:14px}
+  article{padding:12px 0 40px}
+  article h2{font-size:26px;margin:38px 0 12px}
+  article p{color:var(--muted);margin-bottom:16px}
+  article p strong{color:var(--ink)}
+  article ul{margin:0 0 16px 22px;color:var(--muted)}
+  article li{margin-bottom:8px}
+  footer{padding:20px 0 60px;color:var(--faint);font-size:14px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">contact-form-server &middot; The article</div>
+    <h1>How a static site learns to listen</h1>
+    <p class="byline">A small server, a hidden field, and three seconds of patience.</p>
+  </header>
+
+  <article>
+    <h2>The problem with a beautiful static site</h2>
+    <p>A static site is fast, free, and impossible to break. You write HTML, push it to GitHub Pages, and it is online in a minute. There is exactly one thing it cannot do: <strong>listen</strong>.</p>
+    <p>A visitor who wants to reach you fills in a form, presses Send, and nothing happens. There is no program on the other side to catch the message. A form without a server is a mailbox with no house behind it.</p>
+    <p>The usual answers are heavy: rent a server, install a framework, add a database, wire up an email service, paste a CAPTCHA on the form. Or hand your visitors to a third-party form service and hope it stays free and stays up.</p>
+
+    <h2>One file that catches the mail</h2>
+    <p>contact-form-server is the smallest possible answer: <strong>one Node.js file, zero dependencies</strong>. It serves the form, accepts the submission, checks it, and writes it to a plain JSON file. That is the whole back-end.</p>
+    <pre><code>node server.js
+# Contact form server running at http://localhost:3000</code></pre>
+    <p>On your static site, the form needs exactly one new thing: an attribute with the address of your server.</p>
+    <pre><code>&lt;form data-contact-server="http://your-server:3000"&gt;</code></pre>
+    <p>The drop-in snippet does the rest. It takes over the submit, sends the message, and tells the visitor whether it arrived. The form you already have keeps working exactly as it looks.</p>
+
+    <h2>Spam, without the puzzle</h2>
+    <p>Every public form attracts bots, and the usual defence is a CAPTCHA: a puzzle that annoys every human to stop a few machines. This server stops spam three quieter ways.</p>
+    <ul>
+      <li><strong>A honeypot field.</strong> The form contains a field hidden with CSS, named like something a bot wants to fill. People never see it. Bots fill it. Anything that arrives with that field filled is spam, and the server answers it with a fake success, so the bot never learns it was caught.</li>
+      <li><strong>A fill-time check.</strong> The form records the moment it was shown. A human needs a few seconds to type a name and a message; a bot submits instantly. Anything faster than three seconds is treated as a bot.</li>
+      <li><strong>A rate limit.</strong> Five messages per IP per minute. A human never hits it. A flood does, and the sixth message gets a 429.</li>
+    </ul>
+    <p>None of this asks anything of the visitor. No puzzle, no account, no tracking script.</p>
+
+    <h2>Files instead of a database</h2>
+    <p>Messages live in <code>messages.json</code>, one plain object each: name, email, message, time. You can read the file, back it up, or delete it with the tools you already have. The inbox page at <code>/admin</code> lists the same messages in a table.</p>
+    <p>That is a deliberate trade. A database would make the project bigger, harder to install, and harder to move. A file is enough for a contact form, and a file is honest about what it is.</p>
+
+    <h2>What it is not</h2>
+    <p>It does not send email. It does not have accounts or a password on the inbox page, so run it where only you can reach <code>/admin</code>, or put it behind a server you trust. The rate limit lives in memory and forgets itself on restart. These are the edges of version 0.1.0, and they are listed here so nobody is surprised by them.</p>
+    <p>What it is: the missing half of a static site, in one file you can read in an evening. <a href="index.html">Back to the demo</a>.</p>
+  </article>
+
+  <footer>
+    <p><a href="https://github.com/D1YAK0/contact-form-server">GitHub</a> &middot; MIT License &middot; Built by <a href="https://d1yak0.github.io/">Diyako Hunter</a></p>
+  </footer>
+</div>
+</body>
+</html>

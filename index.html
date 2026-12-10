@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>contact-form-server — The back-end for static sites.</title>
+<meta name="description" content="contact-form-server is a tiny zero-dependency Node.js server that gives any static site a working contact form. One file, no database, no CAPTCHA.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+  :root{
+    --paper:#1e0a00; --card:#2e1502; --ink:#fff7ed; --muted:#ffd08a; --faint:#c07a3e;
+    --line:#452505; --accent:#ff8c1a; --accent-dark:#ff5e00; --accent-soft:#331a02; --code:#120701;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:var(--code);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+  pre{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:18px 20px;overflow-x:auto;margin:16px 0}
+  pre code{background:none;border:none;padding:0;font-size:14px;line-height:1.6}
+  .wrap{max-width:720px;margin:0 auto;padding:0 22px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;padding:26px 0 6px}
+  .wordmark{font-size:24px;font-weight:700;letter-spacing:-.01em}
+  .wordmark i{color:var(--accent);font-style:normal}
+  .ver{font-size:13px;font-weight:600;color:var(--muted);border:1px solid var(--line);background:var(--card);padding:5px 12px;border-radius:999px}
+  header{padding:52px 0 6px}
+  .kicker{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  h1{font-size:clamp(44px,9vw,68px);line-height:1.04;letter-spacing:-.02em;margin-top:16px}
+  h1 em{color:var(--accent);font-style:normal}
+  header p{margin-top:18px;font-size:19px;color:var(--muted);max-width:560px}
+  .panel{margin:34px 0;padding:24px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+  .panel h2{font-size:24px;margin-bottom:8px}
+  .panel p{color:var(--muted)}
+  section{padding:34px 0 8px}
+  section h2{font-size:28px;margin-bottom:12px}
+  section p{color:var(--muted);margin-bottom:12px}
+  ul{margin:0 0 12px 22px;color:var(--muted)}
+  li{margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+  th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+  th{color:var(--ink);background:var(--card)}
+  td{color:var(--muted)}
+  td code{color:var(--ink)}
+  label{display:block;margin-top:16px;font-weight:700}
+  input,textarea{width:100%;padding:10px;margin-top:6px;box-sizing:border-box;background:var(--code);border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit}
+  button{margin-top:20px;padding:12px 24px;font-size:16px;font-weight:700;cursor:pointer;background:var(--accent);color:#431407;border:none;border-radius:10px}
+  button:hover{background:var(--accent-dark);color:#fff}
+  #result{margin-top:18px;font-weight:700;min-height:24px}
+  .note{font-size:14px;color:var(--faint);margin-top:14px}
+  footer{padding:44px 0 60px;color:var(--faint);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="wordmark">contact-form-<i>server</i></div>
+    <div class="ver">v0.1.0</div>
+  </div>
+
+  <header>
+    <div class="kicker">Node.js &middot; Zero dependencies</div>
+    <h1>The back-end<br>for <em>static sites.</em></h1>
+    <p>GitHub Pages cannot receive a form submission. This server can. One file, no database, no CAPTCHA &mdash; point any static form at it and messages arrive.</p>
+  </header>
+
+  <div class="panel">
+    <h2>Try the form</h2>
+    <p>This demo runs on GitHub Pages, so there is no server behind it. Submitting here shows what the client does with no server. Run <code>node server.js</code> locally to see messages arrive at <code>/admin</code>.</p>
+    <form id="demoForm">
+      <label>Name <input type="text" name="name" required></label>
+      <label>Email <input type="email" name="email" required></label>
+      <label>Message <textarea name="message" rows="4" required></textarea></label>
+      <button type="submit">Send</button>
+    </form>
+    <p id="result"></p>
+    <p class="note">Read the <a href="article.html">long article</a> to see how the server, the honeypot, and the rate limit work.</p>
+  </div>
+
+  <section>
+    <h2>What it does</h2>
+    <ul>
+      <li>Serves a contact form page at <code>/</code></li>
+      <li>Accepts submissions at <code>POST /submit</code> and saves them to <code>messages.json</code></li>
+      <li>Validates every message: all fields required, email must look like an email</li>
+      <li>Stops spam without CAPTCHA: honeypot field, fill-time check, per-IP rate limit</li>
+      <li>Answers bots with a fake success, so they never learn they were caught</li>
+      <li>Shows every message on a simple inbox page at <code>/admin</code></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Install</h2>
+    <p>Node.js 18 or newer. No packages to install, no build step.</p>
+    <pre><code>node server.js</code></pre>
+    <p>The server listens at <code>http://localhost:3000</code>. Set <code>PORT</code> to change it.</p>
+  </section>
+
+  <section>
+    <h2>Usage</h2>
+    <p>On your static site, add one attribute to any form:</p>
+    <pre><code>&lt;form data-contact-server="http://your-server:3000"&gt;
+  &lt;input type="text" name="name" required&gt;
+  &lt;input type="email" name="email" required&gt;
+  &lt;textarea name="message" required&gt;&lt;/textarea&gt;
+  &lt;button type="submit"&gt;Send&lt;/button&gt;
+&lt;/form&gt;
+&lt;script src="http://your-server:3000/contact-client.js"&gt;&lt;/script&gt;</code></pre>
+    <p>That is all. The snippet takes over the submit, sends the message to your server, and shows the result.</p>
+  </section>
+
+  <section>
+    <h2>API</h2>
+    <table>
+      <tr><th>Endpoint</th><th>What it does</th></tr>
+      <tr><td><code>GET /</code></td><td>The contact form page</td></tr>
+      <tr><td><code>POST /submit</code></td><td>Accepts a message. Returns <code>{ ok: true }</code> or <code>{ ok: false, error }</code></td></tr>
+      <tr><td><code>GET /messages</code></td><td>All saved messages as JSON</td></tr>
+      <tr><td><code>GET /admin</code></td><td>A simple inbox page listing every message</td></tr>
+      <tr><td><code>GET /contact-client.js</code></td><td>The drop-in client snippet</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <p>Messages are appended to <code>messages.json</code>, one plain object each with <code>name</code>, <code>email</code>, <code>message</code>, and <code>time</code>. Nothing leaves the machine except what you serve. The honeypot field is hidden with CSS, so people never see it and bots fill it. The fill-time check compares the time the form was shown with the arrival time. The rate limit lives in memory and resets when the server restarts.</p>
+  </section>
+
+  <footer>
+    <p><a href="https://github.com/D1YAK0/contact-form-server">GitHub</a> &middot; MIT License &middot; Built by <a href="https://d1yak0.github.io/">Diyako Hunter</a></p>
+  </footer>
+</div>
+
+<script>
+  document.getElementById('demoForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    document.getElementById('result').textContent = 'Demo mode: this page runs on GitHub Pages, so there is no server behind this form and nothing was sent. Run node server.js locally to see messages arrive at /admin.';
+  });
+</script>
+</body>
+</html>
